@@ -24,8 +24,10 @@ rsync -az --delete \
   --exclude node_modules --exclude dist --exclude data --exclude .git --exclude deploy.env \
   ./ "$HOST:$REMOTE_DIR/"
 
+# --pull fetches the newest node:22-alpine every time, so Node.js security releases reach the
+# server on the next deploy instead of the copy cached when the image was first built.
 echo "→ building $IMAGE (base path $BASE_PATH)"
-ssh "$HOST" "cd '$REMOTE_DIR' && docker build --build-arg BASE_PATH='$BASE_PATH' -t '$IMAGE' ."
+ssh "$HOST" "cd '$REMOTE_DIR' && docker build --pull --build-arg BASE_PATH='$BASE_PATH' -t '$IMAGE' ."
 
 # Docker would create a missing bind-mount path as root, and the container runs as
 # the unprivileged "node" user (uid 1000), so make it first and hand it over.

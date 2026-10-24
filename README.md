@@ -74,7 +74,9 @@ cp deploy.env.example deploy.env   # sekali saja, isi host dan path punya sendir
 ./deploy.sh                        # rsync + docker build + restart container
 ```
 
-`deploy.sh` idempoten: folder `data` dan konfigurasi nginx tidak disentuh. Semua
+`deploy.sh` idempoten: folder `data` dan konfigurasi nginx tidak disentuh. Image selalu
+dibangun dengan `--pull`, jadi menjalankan `./deploy.sh` lagi juga cara memasang rilis keamanan
+Node.js terbaru. Semua
 pengaturan dibaca dari `deploy.env` (tidak masuk git) atau dari environment:
 `HOST`, `REMOTE_DIR`, `PORT`, `BASE_PATH`, `IMAGE`, `CONTAINER`, `AUTH_CHECK_URL`.
 
