@@ -17,6 +17,7 @@ BASE_PATH="${BASE_PATH:-/}"           # sub-path the reverse proxy serves the ap
 AUTH_CHECK_URL="${AUTH_CHECK_URL:-}"  # empty = no session gate (see server/auth.js)
 AUTH_CHECK_HOST="${AUTH_CHECK_HOST:-}"
 LOGIN_URL="${LOGIN_URL:-/}"
+API_TOKEN="${API_TOKEN:-}"            # empty = no token access to /api/ (see server/auth.js)
 
 echo "→ syncing source to $HOST:$REMOTE_DIR"
 ssh "$HOST" "mkdir -p '$REMOTE_DIR'"
@@ -35,13 +36,18 @@ echo "→ preparing $REMOTE_DIR/data"
 ssh "$HOST" "mkdir -p '$REMOTE_DIR/data' && sudo chown -R 1000:1000 '$REMOTE_DIR/data'"
 
 echo "→ restarting $CONTAINER on 127.0.0.1:$PORT"
-ssh "$HOST" "docker rm -f '$CONTAINER' >/dev/null 2>&1 || true; \
+# The token travels over stdin and reaches docker by name only, so its value is never in
+# a command line, here or on the server.
+token_flag=""
+[ -n "$API_TOKEN" ] && token_flag="-e API_TOKEN"
+printf '%s\n' "$API_TOKEN" | ssh "$HOST" "IFS= read -r API_TOKEN; export API_TOKEN; \
+  docker rm -f '$CONTAINER' >/dev/null 2>&1 || true; \
   docker run -d --name '$CONTAINER' --restart unless-stopped \
     -p 127.0.0.1:$PORT:3000 \
     -v '$REMOTE_DIR/data':/app/data \
     -e AUTH_CHECK_URL='$AUTH_CHECK_URL' \
     -e AUTH_CHECK_HOST='$AUTH_CHECK_HOST' \
-    -e LOGIN_URL='$LOGIN_URL' \
+    -e LOGIN_URL='$LOGIN_URL' $token_flag \
     '$IMAGE' >/dev/null"
 
 echo "→ waiting for the first fetch"

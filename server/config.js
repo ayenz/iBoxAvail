@@ -29,6 +29,8 @@ export const config = {
     checkHost: process.env.AUTH_CHECK_HOST || '',
     loginUrl: process.env.LOGIN_URL || '/',
     cacheSeconds: Number(process.env.AUTH_CACHE_SECONDS) || 60,
+    // lets another app call /api/ with "Authorization: Bearer <token>"; unset = off
+    apiToken: process.env.API_TOKEN || '',
   },
 
   // Physical branch lookups (see server/stores.js).

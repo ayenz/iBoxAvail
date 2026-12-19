@@ -78,7 +78,7 @@ cp deploy.env.example deploy.env   # sekali saja, isi host dan path punya sendir
 dibangun dengan `--pull`, jadi menjalankan `./deploy.sh` lagi juga cara memasang rilis keamanan
 Node.js terbaru. Semua
 pengaturan dibaca dari `deploy.env` (tidak masuk git) atau dari environment:
-`HOST`, `REMOTE_DIR`, `PORT`, `BASE_PATH`, `IMAGE`, `CONTAINER`, `AUTH_CHECK_URL`.
+`HOST`, `REMOTE_DIR`, `PORT`, `BASE_PATH`, `IMAGE`, `CONTAINER`, `AUTH_CHECK_URL`, `API_TOKEN`.
 
 Container mendengarkan di `127.0.0.1:$PORT` saja, jadi tidak terbuka langsung ke
 internet, dan folder `data` di-bind mount supaya snapshot serta riwayat perubahan
@@ -115,6 +115,13 @@ location ^~ /subpath/ {
 `{ "authenticated": true|false }`. Tanpa variabel itu gerbangnya mati, yang memang
 dipakai saat pengembangan lokal. Hasilnya di-cache sebentar per cookie, dan bila
 endpoint tidak terjangkau aplikasi menolak akses, bukan membukanya.
+
+### Token API (opsional)
+
+Supaya aplikasi lain bisa memakai API tanpa sesi browser, isi `API_TOKEN` (minimal 32
+karakter, misalnya dari `openssl rand -hex 32`), lalu kirim
+`Authorization: Bearer <token>`. Token hanya berlaku untuk path `/api/`, tidak untuk halaman;
+token yang salah langsung dijawab 401. Kalau kosong atau terlalu pendek, fitur ini mati.
 
 ## Sumber data
 
